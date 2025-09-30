@@ -3,6 +3,7 @@ import multer from "multer";
 import * as productController from "../controller/productController.js";
 import verifyToken from "../Middleware/authMiddleware.js";
 import upload from "../configuration/multer.js";
+import { productRateLimit } from "../Middleware/rateLimitMiddleware.js";
 
 const productRouter = express.Router();
 
@@ -18,13 +19,14 @@ const handleMulterError = (err, req, res, next) => {
   next();
 };
 
-productRouter.post("/create", verifyToken, upload.single("image"), handleMulterError, productController.create);
-productRouter.get("/list", verifyToken, productController.product_list);
-productRouter.get("/:product_id", verifyToken, productController.get_product_by_id);
-productRouter.put("/update/:product_id", verifyToken, upload.single("image"), handleMulterError, productController.update_product);
-productRouter.patch("/update/:product_id", verifyToken, upload.single("image"), handleMulterError, productController.update_product);
+productRouter.post("/create", productRateLimit, verifyToken, upload.single("image"), handleMulterError, productController.create);
+productRouter.get("/list", productRateLimit, verifyToken, productController.product_list);
+productRouter.get("/:product_id", productRateLimit, verifyToken, productController.get_product_by_id);
+productRouter.put("/update/:product_id", productRateLimit, verifyToken, upload.single("image"), handleMulterError, productController.update_product);
+productRouter.patch("/update/:product_id", productRateLimit, verifyToken, upload.single("image"), handleMulterError, productController.update_product);
 productRouter.delete(
   "/delete/:product_id",
+  productRateLimit,
   verifyToken,
   productController.delete_product
 );
